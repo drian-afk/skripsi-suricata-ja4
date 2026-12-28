@@ -1,0 +1,5 @@
+*.pcap
+*.pcapng
+*.tar.gz
+__pycache__/
+*.lama

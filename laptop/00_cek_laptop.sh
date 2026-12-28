@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# =====================================================================
+# 00_cek_laptop.sh - [LAPTOP] memeriksa kesiapan laptop dan mencatat versi
+# perangkat lunak untuk Tabel 2.2. Screenshot keluarannya (Lampiran).
+# =====================================================================
+source "$(dirname "$0")/lib_umum.sh"
+echo "=========== CEK LAPTOP $(date '+%Y-%m-%d %H:%M') ==========="
+printf "%-22s %s\n" "Kernel" "$(uname -r)"
+printf "%-22s %s\n" "CPU" "$(lscpu | awk -F: '/Model name/ {gsub(/^ +/,"",$2); print $2}')"
+printf "%-22s %s\n" "RAM" "$(free -h | awk '/Mem:/ {print $2}')"
+printf "%-22s %s\n" "Ruang kosong ~" "$(df -h ~ | awk 'NR==2 {print $4}')"
+echo "--------------- versi perangkat lunak ---------------"
+printf "%-22s %s\n" "VirtualBox" "$(VBoxManage --version 2>/dev/null || echo 'BELUM TERPASANG')"
+printf "%-22s %s\n" "tcpreplay" "$({ tcpreplay -V 2>&1 || true; } | grep -m1 -o 'tcpreplay version: [^ ]*' || echo 'BELUM TERPASANG')"
+printf "%-22s %s\n" "tshark" "$(tshark -v 2>/dev/null | head -1 || echo 'BELUM TERPASANG')"
+printf "%-22s %s\n" "Python" "$(python3 --version 2>&1)"
+printf "%-22s %s\n" "matplotlib" "$(python3 -c 'import matplotlib;print(matplotlib.__version__)' 2>/dev/null || echo 'BELUM TERPASANG')"
+printf "%-22s %s\n" "scipy" "$(python3 -c 'import scipy;print(scipy.__version__)' 2>/dev/null || echo 'BELUM TERPASANG (sudo pacman -S python-scipy)')"
+printf "%-22s %s\n" "statsmodels" "$(python3 -c 'import statsmodels;print(statsmodels.__version__)' 2>/dev/null || echo 'BELUM TERPASANG (sudo pacman -S python-statsmodels python-pandas)')"
+printf "%-22s %s\n" "sysstat (mpstat)" "$(mpstat -V 2>&1 | head -1 || echo 'BELUM TERPASANG (sudo pacman -S sysstat)')"
+printf "%-22s %s\n" "lm-sensors" "$(sensors -v 2>/dev/null || echo 'BELUM TERPASANG')"
+printf "%-22s %s\n" "JA4 tool" "$("$LAB/alat/ja4" -V 2>/dev/null || echo 'belum (opsional)')"
+echo "--------------- kondisi pengujian ---------------"
+printf "%-22s %s\n" "no_turbo" "$(status_turbo)  (1 = Turbo Boost MATI, wajib saat pengujian)"
+printf "%-22s %s\n" "Suhu CPU" "$(suhu_cpu) °C"
+printf "%-22s %s\n" "Daya" "$(cat /sys/class/power_supply/A*/online 2>/dev/null | head -1 | sed 's/1/terhubung pengisi daya/;s/0/BATERAI (colokkan charger!)/')"
+printf "%-22s %s\n" "vboxnet0" "$(ip -br addr show "$HOST_IF" 2>/dev/null || echo 'belum ada')"
+printf "%-22s %s\n" "sudo tcpreplay" "$(sudo -n tcpreplay -V >/dev/null 2>&1 && echo 'OK tanpa kata sandi' || echo 'BELUM diatur (lihat panduan)')"
+printf "%-22s %s\n" "SSH ke VM" "$(ssh_vm 'echo OK' 2>/dev/null || echo 'belum bisa')"
+printf "%-22s %s\n" "vCPU VM (nproc)" "$(ssh_vm 'nproc' 2>/dev/null || echo '-')  (harus 5)"
+printf "%-22s %s\n" "Suricata di VM" "$(ssh_vm 'suricata -V' 2>/dev/null || echo '-')"

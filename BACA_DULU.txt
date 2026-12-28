@@ -1,0 +1,31 @@
+LAB-KIT versi 1 Desember 2026
+(perbaikan 21 Desember 2026, revisi 4: 10_rekam_normal.sh merekam lewat /tmp; pecah_segmen.py memecah frame besar dan memperbaiki panjang IP 0 pada rekaman Windows; 41_kemas_hasil.sh ikut mengemas ~/lab/log)
+Skripsi: Analisis Pengaruh Jumlah Worker Thread terhadap Kinerja Suricata dalam
+Mendeteksi Trafik Malware Terenkripsi Berbasis JA4 Fingerprinting
+Adrian Ramadany (2311102441108), Teknik Informatika UMKT
+
+Ikuti "Panduan Praktik Lab - Adrian Ramadany.docx" versi 21 Desember 2026, bab demi bab.
+
+Isi:
+  config.env   satu-satunya berkas yang disunting
+  laptop/      skrip untuk CachyOS (jalankan dengan: bash nama_skrip.sh)
+  vm/          skrip untuk VM Ubuntu Server (disalin otomatis oleh 02_siapkan_ssh.sh)
+  windows/     skrip PowerShell untuk merekam trafik normal Windows (PowerShell Admin)
+
+Urutan skrip laptop:
+  00_cek_laptop      cek kesiapan dan catat versi
+  01_atur_vm         atur CPU, RAM, dan jaringan VM (VM mati)
+  02_siapkan_ssh     kunci SSH dan salin skrip ke VM
+  10_rekam_normal    rekam trafik normal Linux (10b_curl_normal di terminal kedua)
+  11_lihat_flow      cek alamat C2 dan JA4 pada PCAP malware
+  12_siapkan_bahan_uji   susun PCAP uji berlabel dan PCAP beban latar
+  13_rule_ja4        susun dan validasi rule JA4
+  14_nilai_dasar     DR dan FPR offline (baseline)
+  20_ukur_k          ukur K tanpa Suricata
+  21_uji_coba        satu pengujian percobaan (4 thread, 100% K)
+  30_jalankan_pengujian  60 pengujian utama (31_status untuk melihat kemajuan)
+  40_analisis        tabel, grafik, uji statistik
+  41_kemas_hasil     kemas data menjadi satu berkas .tar.gz
+
+Aturan keselamatan: hanya PCAP, tidak ada malware yang dijalankan. Jangan mengunggah
+PCAP malware ke repositori publik.
