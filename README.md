@@ -7,6 +7,9 @@ Repositori ini berisi skrip yang dipakai untuk membangun lingkungan uji, menyiap
 menjalankan 60 pengujian Suricata 8.0.8 (1, 2, dan 4 worker thread pada beban 25%, 50%, 75%, dan
 100% K), serta menghitung metrik dan uji statistik yang dilaporkan pada Bab III skripsi.
 
+Versi `v1.0` berisi skrip 60 pengujian utama. Versi `v1.1` menambahkan skrip pengujian verifikasi
+(subbab 3.3.5 skripsi) tanpa mengubah skrip yang sudah ada.
+
 ## Isi repositori
 
 | Folder atau berkas | Isi |
@@ -17,10 +20,22 @@ menjalankan 60 pengujian Suricata 8.0.8 (1, 2, dan 4 worker thread pada beban 25
 | `windows/` | skrip PowerShell untuk merekam trafik normal Windows |
 | `panduan/` | panduan praktik langkah demi langkah |
 | `BACA_DULU.txt` | ringkasan urutan skrip |
+| `PANDUAN_REVISI.txt` | ringkasan langkah pengujian verifikasi (v1.1) |
 
 Urutan skrip di `laptop/`: `00_cek_laptop` → `01_atur_vm` → `02_siapkan_ssh` → `10_rekam_normal` →
 `11_lihat_flow` → `12_siapkan_bahan_uji` → `13_rule_ja4` → `14_nilai_dasar` → `20_ukur_k` →
 `21_uji_coba` → `30_jalankan_pengujian` (dipantau dengan `31_status`) → `40_analisis` → `41_kemas_hasil`.
+
+## Pengujian verifikasi (v1.1)
+
+Setelah 60 pengujian utama, skenario S4, S11, dan S12 diulang tiga kali dengan tambahan pencatatan
+pemakaian setiap vCPU (`mpstat`), interrupt dan softirq di mesin virtual, serta perekaman setiap
+Client Hello yang sampai ke adapter 2 (`tcpdump`). Hasilnya dilaporkan terpisah dari 60 pengujian utama.
+
+- `laptop/50_verifikasi_revisi.sh` dengan mode `info` (versi perangkat lunak dan pengaturan buffer
+  AF_PACKET), `uji` (9 pengujian verifikasi), dan `kemas` (mengemas hasil tanpa PCAP).
+- `vm/verif_vm.sh` dipanggil oleh skrip laptop melalui SSH untuk pencatatan di mesin virtual.
+- Langkah lengkapnya ada pada `panduan/Panduan Sesi Verifikasi Revisi.docx`.
 
 ## Lingkungan yang dipakai
 

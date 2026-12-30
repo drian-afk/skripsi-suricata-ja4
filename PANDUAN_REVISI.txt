@@ -1,0 +1,65 @@
+PANDUAN PENGUJIAN VERIFIKASI UNTUK REVISI SKRIPSI
+Adrian Ramadany - revisi dari Pak Faldi (poin 4, 6, 7, 25 dan pertanyaan G1)
+=====================================================================
+
+TUJUAN
+Sesi ini TIDAK mengulang 60 pengujian utama. Data utama di ~/lab/hasil tetap dipakai
+dan tidak diubah. Sesi ini hanya menjawab tiga hal yang diminta dosen pembimbing:
+  (1) versi OpenSSH, ethtool, sysstat, dan pengaturan buffer AF_PACKET (poin 7 dan 25)
+  (2) pembagian beban kernel antar-vCPU di VM saat beban tinggi (poin 7, minimal S4 dan S12)
+  (3) apakah Client Hello malware benar-benar sampai ke VM pada S11 dan S12 (poin 4)
+Skenario: S4 (1 thread, 100% K), S11 (4 thread, 75% K), S12 (4 thread, 100% K),
+masing-masing 3 kali = 9 pengujian. Lama total sekitar 1 jam.
+
+YANG DIPERLUKAN
+- Laptop, VM suricata-vm, dan bahan uji yang sama dengan pengujian 28 Desember.
+- Berkas tambahan_revisi.zip dari Claude (berisi 3 berkas baru saja).
+- JANGAN mengekstrak ulang lab-kit.zip lengkap, karena config.env Anda bisa tertimpa.
+
+LANGKAH (semua perintah aman untuk fish)
+
+1. Siapkan kondisi yang sama dengan pengujian utama
+   - Laptop tersambung charger, aplikasi lain ditutup (browser, Discord, dll.).
+   - Nyalakan VM suricata-vm seperti biasa (headless), tunggu sampai bisa SSH.
+   - Matikan Turbo Boost:
+       echo 1 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo
+   - Pastikan isi config.env masih sama (K_MBPS="900", LAJU_BERLABEL_MBPS="12", PAKET_BERLABEL="78748"):
+       grep -E "K_MBPS|LAJU_BERLABEL|PAKET_BERLABEL" ~/lab/lab-kit/config.env
+
+2. Pasang 3 berkas baru ke lab-kit
+       cd ~/lab/lab-kit
+       unzip -o ~/Downloads/tambahan_revisi.zip
+   Hasilnya: laptop/50_verifikasi_revisi.sh, vm/verif_vm.sh, PANDUAN_REVISI.txt.
+   (Sesuaikan ~/Downloads bila berkas zip Anda simpan di folder lain.)
+
+3. Catat versi dan pengaturan AF_PACKET (sekitar 2 menit, tanpa trafik)
+       bash laptop/50_verifikasi_revisi.sh info
+   Tunggu sampai muncul "[✓] tersimpan di .../info_versi.txt".
+
+4. Jalankan 9 pengujian verifikasi (sekitar 45-60 menit)
+       bash laptop/50_verifikasi_revisi.sh uji
+   - Jangan memakai laptop selama berjalan.
+   - Setiap pengujian menunggu suhu turun dulu, sama seperti pengujian utama.
+   - Kalau terhenti (Ctrl+C atau listrik mati), jalankan lagi perintah yang sama;
+     pengujian yang sudah selesai dilewati.
+   - Wajar bila muncul tulisan dari tcpdump seperti "packets captured".
+
+5. Kemas hasilnya
+       bash laptop/50_verifikasi_revisi.sh kemas
+   Muncul berkas ~/lab/verifikasi_revisi_TANGGAL_JAM.tar.gz. Berkas .pcap sengaja
+   tidak ikut. Kirim berkas .tar.gz itu ke Claude.
+
+6. Versi Npcap di Windows
+   Saat masuk Windows: Settings > Apps > Installed apps > cari "Npcap" > catat nomor versinya.
+   Kirim nomor versinya ke Claude bersama berkas pada langkah 5.
+
+YANG JANGAN DILAKUKAN
+- Jangan menjalankan 30_jalankan_pengujian.sh lagi dan jangan mengubah isi ~/lab/hasil.
+- Jangan mengunggah folder ~/lab/verifikasi beserta .pcap-nya ke GitHub atau Google Drive.
+- Jangan mengubah config.env.
+
+BILA ADA MASALAH
+- "Turbo Boost masih AKTIF": jalankan perintah echo 1 | sudo tee ... pada langkah 1.
+- "Permission denied (publickey)": VM belum menyala penuh; tunggu 1 menit lalu ulangi.
+- "tshark tidak ada": tidak apa-apa, lanjutkan saja; analisisnya dikerjakan Claude.
+- Pesan lain berwarna merah: salin seluruh teks di terminal dan kirim ke Claude.
