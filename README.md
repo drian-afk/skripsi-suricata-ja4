@@ -8,7 +8,9 @@ menjalankan 60 pengujian Suricata 8.0.8 (1, 2, dan 4 worker thread pada beban 25
 100% K), serta menghitung metrik dan uji statistik yang dilaporkan pada Bab III skripsi.
 
 Versi `v1.0` berisi skrip 60 pengujian utama. Versi `v1.1` menambahkan skrip pengujian verifikasi
-(subbab 3.3.5 skripsi) tanpa mengubah skrip yang sudah ada.
+(subbab 3.3.5 skripsi) tanpa mengubah skrip yang sudah ada. Versi `v1.2` menambahkan skrip analisis
+tambahan (`laptop/analisis_tambahan.py`) yang menghasilkan uji Fisher, Kruskal-Wallis per beban, ANOVA ART,
+korelasi Spearman, waktu packet drop, CPU host, ringkasan 9 pengujian verifikasi, dan ukuran buffer AF_PACKET.
 
 ## Isi repositori
 
@@ -24,7 +26,11 @@ Versi `v1.0` berisi skrip 60 pengujian utama. Versi `v1.1` menambahkan skrip pen
 
 Urutan skrip di `laptop/`: `00_cek_laptop` → `01_atur_vm` → `02_siapkan_ssh` → `10_rekam_normal` →
 `11_lihat_flow` → `12_siapkan_bahan_uji` → `13_rule_ja4` → `14_nilai_dasar` → `20_ukur_k` →
-`21_uji_coba` → `30_jalankan_pengujian` (dipantau dengan `31_status`) → `40_analisis` → `41_kemas_hasil`.
+`21_uji_coba` → `30_jalankan_pengujian` (dipantau dengan `31_status`) → `40_analisis` → `41_kemas_hasil`
+→ `42_analisis_tambahan` (v1.2).
+
+Seluruh angka Bab III skripsi dihasilkan oleh `laptop/analisis.py` (dijalankan `40_analisis.sh`) dan
+`laptop/analisis_tambahan.py` (dijalankan `42_analisis_tambahan.sh`, butuh SciPy).
 
 ## Pengujian verifikasi (v1.1)
 
@@ -35,6 +41,7 @@ Client Hello yang sampai ke adapter 2 (`tcpdump`). Hasilnya dilaporkan terpisah 
 - `laptop/50_verifikasi_revisi.sh` dengan mode `info` (versi perangkat lunak dan pengaturan buffer
   AF_PACKET), `uji` (9 pengujian verifikasi), dan `kemas` (mengemas hasil tanpa PCAP).
 - `vm/verif_vm.sh` dipanggil oleh skrip laptop melalui SSH untuk pencatatan di mesin virtual.
+- `laptop/50_verifikasi_revisi.sh buffer` (v1.2) mencatat ukuran buffer AF_PACKET pada 1, 2, dan 4 worker thread.
 - Langkah lengkapnya ada pada `panduan/Panduan Sesi Verifikasi Revisi.docx`.
 
 ## Lingkungan yang dipakai

@@ -5,6 +5,7 @@
 #   bash 50_verifikasi_revisi.sh info   -> versi perangkat lunak + pengaturan AF_PACKET (tanpa trafik, +-2 menit)
 #   bash 50_verifikasi_revisi.sh uji    -> 9 pengujian verifikasi (+-45 menit termasuk menunggu suhu)
 #   bash 50_verifikasi_revisi.sh kemas  -> kemas hasil verifikasi (TANPA berkas .pcap) untuk dikirim
+#   bash 50_verifikasi_revisi.sh buffer -> ukuran buffer AF_PACKET pada 1, 2, dan 4 worker thread (tanpa trafik, +-1 menit)
 #
 # Skenario: S4 (1 thread, 100% K), S11 (4 thread, 75% K), S12 (4 thread, 100% K), masing-masing 3 kali.
 # Prosedur trafik SAMA dengan 60 pengujian utama (fungsi jalankan_satu_uji). Tambahannya di VM:
@@ -94,6 +95,18 @@ case "${1:-}" in
       done
     done
     hijau "[✓] 9 pengujian verifikasi selesai. Lanjutkan: bash 50_verifikasi_revisi.sh kemas"
+    ;;
+
+  buffer)
+    pasang_pembantu
+    set +e +o pipefail
+    for T in 1 2 4; do
+      info "Suricata $T worker thread (15 detik, tanpa trafik)"
+      ssh_vm "bash ~/lab/verif_vm.sh afp_info $VM_VERIF/afp_info_${T}t $T" > "$VERIF/buffer_${T}t.txt" 2>&1
+      echo "    $(grep -m1 'rx ring params' "$VERIF/buffer_${T}t.txt" | sed 's/^.*rx ring params/rx ring params/')"
+    done
+    set -e -o pipefail
+    hijau "[✓] tersimpan di $VERIF/buffer_1t.txt, buffer_2t.txt, buffer_4t.txt"
     ;;
 
   kemas)

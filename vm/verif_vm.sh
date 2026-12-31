@@ -4,7 +4,7 @@
 # Dipanggil otomatis oleh laptop/50_verifikasi_revisi.sh lewat SSH.
 #
 #   bash verif_vm.sh versi                    -> versi perangkat lunak di VM
-#   bash verif_vm.sh afp_info <folder>        -> pengaturan ring AF_PACKET yang dipakai Suricata
+#   bash verif_vm.sh afp_info <folder> [thread] -> pengaturan ring AF_PACKET yang dipakai Suricata (bawaan 4 thread)
 #   bash verif_vm.sh ukur_mulai <folder>      -> mulai mpstat VM, rekam Client Hello, catat interrupt
 #   bash verif_vm.sh ukur_berhenti <folder>   -> hentikan rekaman dan catat interrupt akhir
 #
@@ -37,7 +37,7 @@ case "$perintah" in
 
   afp_info)
     set +o pipefail
-    DIR="${2:?folder}"; rm -rf "$DIR"; mkdir -p "$DIR"
+    DIR="${2:?folder}"; THR="${3:-4}"; rm -rf "$DIR"; mkdir -p "$DIR"
     # Suricata dijalankan 15 detik di latar depan dengan -vvv agar parameter ring AF_PACKET tercetak.
     sudo timeout -s INT 15 suricata -c "$YAML" --af-packet="$IFACE" -S "$RULES" -k none -l "$DIR" -vvv \
       --set app-layer.protocols.tls.ja4-fingerprints=yes \
@@ -45,7 +45,7 @@ case "$perintah" in
       --set stream.reassembly.memcap=3gb \
       --set runmode=workers \
       --set af-packet.0.interface="$IFACE" \
-      --set af-packet.0.threads=4 \
+      --set af-packet.0.threads="$THR" \
       --set af-packet.0.cluster-id=99 \
       --set af-packet.0.cluster-type=cluster_flow \
       --set af-packet.0.defrag=yes \
